@@ -161,7 +161,9 @@ jobs:
           if [ "$PLATFORM" = android ]; then
             CURRENT="$(sed -nE 's/.*com\.superwall\.sdk:superwall-android:([^"]+)".*/\1/p' android/build.gradle)"
           else
-            CURRENT="$(sed -nE "s/.*s\.dependency 'SuperwallKit', '([^']+)'.*/\1/p" ios/superwallkit_flutter.podspec)"
+            # The Swift package is the one that moves. The podspec stays on
+            # 4.18.3, the last SuperwallKit version on CocoaPods.
+            CURRENT="$(sed -nE 's#.*Superwall-iOS\.git", exact: "([^"]+)".*#\1#p' ios/superwallkit_flutter/Package.swift)"
           fi
           [ -n "$CURRENT" ] || { echo "::error::Could not read the current $PLATFORM pin"; exit 1; }
           echo "CURRENT=$CURRENT" >> "$GITHUB_ENV"
@@ -194,11 +196,10 @@ jobs:
           if [ "$PLATFORM" = android ]; then
             sed -i -E "s/(com\.superwall\.sdk:superwall-android:)[^\"]+\"/\1$VERSION\"/" android/build.gradle
           else
-            # The podspec and the SPM manifest must pin the same version.
-            sed -i -E \
-              -e "s/('SuperwallKit', ')[^']+'/\1$VERSION'/" \
-              -e "s#(Superwall-iOS\.git\", exact: \")[^\"]+\"#\1$VERSION\"#" \
-              ios/superwallkit_flutter.podspec ios/superwallkit_flutter/Package.swift
+            # Only the Swift package: CocoaPods takes no new versions, so the
+            # podspec's SuperwallKit can't move.
+            sed -i -E "s#(Superwall-iOS\.git\", exact: \")[^\"]+\"#\1$VERSION\"#" \
+              ios/superwallkit_flutter/Package.swift
           fi
 
           # Bump the patch version unless the pubspec version is not on pub.dev
@@ -237,7 +238,7 @@ jobs:
           # carries both platforms says so.
           pins() {  # prints "<android> <ios>" pinned at git ref $1
             echo "$(git show "$1:android/build.gradle" | sed -nE 's/.*com\.superwall\.sdk:superwall-android:([^"]+)".*/\1/p')" \
-                 "$(git show "$1:ios/superwallkit_flutter.podspec" | sed -nE "s/.*s\.dependency 'SuperwallKit', '([^']+)'.*/\1/p")"
+                 "$(git show "$1:ios/superwallkit_flutter/Package.swift" | sed -nE 's#.*Superwall-iOS\.git", exact: "([^"]+)".*#\1#p')"
           }
           read -r BASE_ANDROID BASE_IOS <<< "$(pins "origin/$BASE_BRANCH")"
           read -r HEAD_ANDROID HEAD_IOS <<< "$(pins HEAD)"
@@ -304,7 +305,7 @@ jobs:
           if [ "$PLATFORM" = android ]; then
             PLATFORM_NOTES="The Android host lives in android/src/main/kotlin. Besides flutter analyze and flutter test, check the Android side compiles with: (cd example && flutter build apk --debug)."
           else
-            PLATFORM_NOTES="The iOS host lives in ios/superwallkit_flutter/Sources/superwallkit_flutter. This runner is Linux: Swift cannot be compiled here, so be careful and precise with Swift and say in the PR description that iOS was not compiled locally."
+            PLATFORM_NOTES="The iOS host lives in ios/superwallkit_flutter/Sources/superwallkit_flutter. This runner is Linux: Swift cannot be compiled here, so be careful and precise with Swift and say in the PR description that iOS was not compiled locally. Only the Swift package (ios/superwallkit_flutter/Package.swift) gets the new SuperwallKit. Leave ios/superwallkit_flutter.podspec on SuperwallKit 4.18.3, the last version on CocoaPods, and wrap any API newer than 4.18.3 in #if SWIFT_PACKAGE with a fallback for CocoaPods builds."
           fi
           if [ "$EXISTING_PR" = true ]; then
             PR_NOTES="PR #$PR was already open for an earlier native release and may already contain integration work for it (see its description and commits). Keep all of it; only add what this release needs."
