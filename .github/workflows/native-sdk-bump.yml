@@ -290,11 +290,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      # Installed by hand: subosito/flutter-action calls actions/cache by tag,
+      # and the org only runs actions pinned to a commit SHA, including the
+      # ones another action calls.
+      - name: Install Flutter (stable)
         if: env.SKIP == 'false' && env.DRY_RUN == 'false'
-        with:
-          channel: stable
-          cache: true
+        run: |
+          set -euo pipefail
+          RELEASES=https://storage.googleapis.com/flutter_infra_release/releases
+          ARCHIVE="$(curl -fsSL "$RELEASES/releases_linux.json" | jq -r '
+            .current_release.stable as $hash
+            | first(.releases[] | select(.hash == $hash and .channel == "stable"))
+            | .archive')"
+          curl -fsSL "$RELEASES/$ARCHIVE" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
       - name: flutter pub get
         if: env.SKIP == 'false' && env.DRY_RUN == 'false'
         run: flutter pub get
