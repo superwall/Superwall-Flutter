@@ -59,6 +59,7 @@ class EventMapper {
                         eventType = PEventType.TRIGGER_FIRE,
                         placementName = event.placementName,
                         result = event.result.pigeonify(),
+                        params = params,
                     )
 
                 is SuperwallEvent.PaywallOpen ->
