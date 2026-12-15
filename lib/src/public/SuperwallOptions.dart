@@ -75,7 +75,9 @@ class SuperwallOptions {
 
   /// Number of times the SDK will attempt to get the Superwall configuration after
   /// a network failure before it times out. Defaults to 6.
-  /// iOS only.
+  ///
+  /// Lower it if you want `register`'s `onError` handler to be called sooner
+  /// when the configuration can't be fetched.
   int maxConfigRetryCount = 6;
 
   /// Enable mock review functionality. Defaults to `false`.
@@ -112,9 +114,9 @@ class SuperwallOptions {
   /// turned this on for your app. ID-derived seeds are numbers from 0 to 99,
   /// and the same ID always gets the same seed. Anonymous users keep their
   /// random seed until identified, and users who are already identified keep
-  /// their current seed.
+  /// their current seed. The same ID gets the same seed on Android and iOS.
   ///
-  /// iOS only.
+  /// On iOS this needs Swift Package Manager; CocoaPods builds ignore it.
   bool enableUserIdSeed = false;
 }
 

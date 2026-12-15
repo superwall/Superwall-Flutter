@@ -1282,7 +1282,6 @@ struct PSuperwallOptions: Hashable {
   var shouldBypassAppTransactionCheck: Bool? = nil
   /// Number of times the SDK will attempt to get configuration after
   /// a network failure before timing out. Defaults to 6.
-  /// iOS only.
   var maxConfigRetryCount: Int64? = nil
   /// Enable mock review functionality. Defaults to `false`.
   /// Android only.
@@ -1303,7 +1302,7 @@ struct PSuperwallOptions: Hashable {
   /// or a `file://` or `content://` URI.
   var localResources: [String: String]? = nil
   /// Derives `user.seed` from the ID passed to `identify`. Defaults to
-  /// `false`. iOS only.
+  /// `false`. On iOS this needs Swift Package Manager.
   var enableUserIdSeed: Bool? = nil
 
 
@@ -7512,7 +7511,7 @@ class PConfigureCompletionGenerated: PConfigureCompletionGeneratedProtocol {
 /// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
 protocol PPaywallPresentationHandlerGeneratedProtocol {
   func onPresent(paywallInfo paywallInfoArg: PPaywallInfo, completion: @escaping (Result<Void, PigeonError>) -> Void)
-  /// Called when the paywall is about to be dismissed. iOS only.
+  /// Called when the paywall is about to be dismissed.
   func onWillDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onError(error errorArg: String, completion: @escaping (Result<Void, PigeonError>) -> Void)
@@ -7550,7 +7549,7 @@ class PPaywallPresentationHandlerGenerated: PPaywallPresentationHandlerGenerated
       }
     }
   }
-  /// Called when the paywall is about to be dismissed. iOS only.
+  /// Called when the paywall is about to be dismissed.
   func onWillDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void) {
     let channelName: String = "dev.flutter.pigeon.superwallkit_flutter.PPaywallPresentationHandlerGenerated.onWillDismiss\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)

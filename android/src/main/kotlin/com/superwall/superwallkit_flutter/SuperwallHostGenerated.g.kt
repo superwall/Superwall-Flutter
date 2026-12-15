@@ -1500,7 +1500,6 @@ data class PSuperwallOptions (
   /**
    * Number of times the SDK will attempt to get configuration after
    * a network failure before timing out. Defaults to 6.
-   * iOS only.
    */
   val maxConfigRetryCount: Long? = null,
   /**
@@ -1533,7 +1532,7 @@ data class PSuperwallOptions (
   val localResources: Map<String, String>? = null,
   /**
    * Derives `user.seed` from the ID passed to `identify`. Defaults to
-   * `false`. iOS only.
+   * `false`. On iOS this needs Swift Package Manager.
    */
   val enableUserIdSeed: Boolean? = null
 )
@@ -8242,7 +8241,7 @@ class PPaywallPresentationHandlerGenerated(private val binaryMessenger: BinaryMe
       } 
     }
   }
-  /** Called when the paywall is about to be dismissed. iOS only. */
+  /** Called when the paywall is about to be dismissed. */
   fun onWillDismiss(paywallInfoArg: PPaywallInfo, paywallResultArg: PPaywallResult, callback: (Result<Unit>) -> Unit)
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""

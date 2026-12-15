@@ -1528,7 +1528,6 @@ class PSuperwallOptions {
 
   /// Number of times the SDK will attempt to get configuration after
   /// a network failure before timing out. Defaults to 6.
-  /// iOS only.
   int? maxConfigRetryCount;
 
   /// Enable mock review functionality. Defaults to `false`.
@@ -1556,7 +1555,7 @@ class PSuperwallOptions {
   Map<String, String>? localResources;
 
   /// Derives `user.seed` from the ID passed to `identify`. Defaults to
-  /// `false`. iOS only.
+  /// `false`. On iOS this needs Swift Package Manager.
   bool? enableUserIdSeed;
 
   List<Object?> _toList() {
@@ -9614,7 +9613,7 @@ abstract class PPaywallPresentationHandlerGenerated {
 
   void onPresent(PPaywallInfo paywallInfo);
 
-  /// Called when the paywall is about to be dismissed. iOS only.
+  /// Called when the paywall is about to be dismissed.
   void onWillDismiss(PPaywallInfo paywallInfo, PPaywallResult paywallResult);
 
   void onDismiss(PPaywallInfo paywallInfo, PPaywallResult paywallResult);
