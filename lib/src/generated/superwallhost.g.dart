@@ -1497,6 +1497,7 @@ class PSuperwallOptions {
     this.eventTrackingBehavior,
     this.storeKitVersion,
     this.localResources,
+    this.enableUserIdSeed,
   });
 
   PPaywallOptions? paywalls;
@@ -1554,6 +1555,10 @@ class PSuperwallOptions {
   /// or a `file://` or `content://` URI.
   Map<String, String>? localResources;
 
+  /// Derives `user.seed` from the ID passed to `identify`. Defaults to
+  /// `false`. iOS only.
+  bool? enableUserIdSeed;
+
   List<Object?> _toList() {
     return <Object?>[
       paywalls,
@@ -1574,6 +1579,7 @@ class PSuperwallOptions {
       eventTrackingBehavior,
       storeKitVersion,
       localResources,
+      enableUserIdSeed,
     ];
   }
 
@@ -1601,6 +1607,7 @@ class PSuperwallOptions {
       eventTrackingBehavior: result[15] as PEventTrackingBehavior?,
       storeKitVersion: result[16] as PStoreKitVersion?,
       localResources: (result[17] as Map<Object?, Object?>?)?.cast<String, String>(),
+      enableUserIdSeed: result[18] as bool?,
     );
   }
 
@@ -8733,6 +8740,42 @@ class PSuperwallHostApi {
 
   Future<void> preloadPaywallsForPlacements(List<String> placementNames) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.preloadPaywallsForPlacements$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[placementNames]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  Future<void> unloadAllPaywalls() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadAllPaywalls$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  Future<void> unloadPaywallsForPlacements(List<String> placementNames) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadPaywallsForPlacements$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

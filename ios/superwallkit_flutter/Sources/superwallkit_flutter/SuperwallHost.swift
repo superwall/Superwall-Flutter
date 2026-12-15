@@ -323,6 +323,20 @@ final class SuperwallHost : NSObject, PSuperwallHostApi {
     Superwall.shared.preloadPaywalls(forPlacements: placementSet)
   }
 
+  // Added in SuperwallKit 4.20.0, which is only available through Swift Package
+  // Manager. CocoaPods builds are pinned to 4.18.3, so these do nothing there.
+  func unloadAllPaywalls() {
+    #if SWIFT_PACKAGE
+    Superwall.shared.unloadAllPaywalls()
+    #endif
+  }
+
+  func unloadPaywallsForPlacements(placementNames: [String]) {
+    #if SWIFT_PACKAGE
+    Superwall.shared.unloadPaywalls(forPlacements: Set(placementNames))
+    #endif
+  }
+
   func handleDeepLink(url: String) -> Bool {
     guard let url = URL(string: url) else { return false }
     return Superwall.handleDeepLink(url)

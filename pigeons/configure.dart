@@ -360,6 +360,10 @@ class PSuperwallOptions {
   /// the resource ID set in the paywall editor. Each value is a file path
   /// or a `file://` or `content://` URI.
   Map<String, String>? localResources;
+
+  /// Derives `user.seed` from the ID passed to `identify`. Defaults to
+  /// `false`. iOS only.
+  bool? enableUserIdSeed;
 }
 
 /// Whether a user has granted or denied consent for an advertising purpose.
@@ -2192,6 +2196,8 @@ abstract class PSuperwallHostApi {
   bool getIsPaywallPresented();
   void preloadAllPaywalls();
   void preloadPaywallsForPlacements(List<String> placementNames);
+  void unloadAllPaywalls();
+  void unloadPaywallsForPlacements(List<String> placementNames);
   bool handleDeepLink(String url);
   void togglePaywallSpinner(bool isHidden);
   PPaywallInfo? getLatestPaywallInfo();

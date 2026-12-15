@@ -1530,7 +1530,12 @@ data class PSuperwallOptions (
    * the resource ID set in the paywall editor. Each value is a file path
    * or a `file://` or `content://` URI.
    */
-  val localResources: Map<String, String>? = null
+  val localResources: Map<String, String>? = null,
+  /**
+   * Derives `user.seed` from the ID passed to `identify`. Defaults to
+   * `false`. iOS only.
+   */
+  val enableUserIdSeed: Boolean? = null
 )
  {
   companion object {
@@ -1553,7 +1558,8 @@ data class PSuperwallOptions (
       val eventTrackingBehavior = pigeonVar_list[15] as PEventTrackingBehavior?
       val storeKitVersion = pigeonVar_list[16] as PStoreKitVersion?
       val localResources = pigeonVar_list[17] as Map<String, String>?
-      return PSuperwallOptions(paywalls, networkEnvironment, isExternalDataCollectionEnabled, localeIdentifier, isGameControllerEnabled, enableExperimentalDeviceVariables, logging, passIdentifiersToPlayStore, testModeBehavior, shouldObservePurchases, shouldBypassAppTransactionCheck, maxConfigRetryCount, useMockReviews, customerCenter, adConsent, eventTrackingBehavior, storeKitVersion, localResources)
+      val enableUserIdSeed = pigeonVar_list[18] as Boolean?
+      return PSuperwallOptions(paywalls, networkEnvironment, isExternalDataCollectionEnabled, localeIdentifier, isGameControllerEnabled, enableExperimentalDeviceVariables, logging, passIdentifiersToPlayStore, testModeBehavior, shouldObservePurchases, shouldBypassAppTransactionCheck, maxConfigRetryCount, useMockReviews, customerCenter, adConsent, eventTrackingBehavior, storeKitVersion, localResources, enableUserIdSeed)
     }
   }
   fun toList(): List<Any?> {
@@ -1576,6 +1582,7 @@ data class PSuperwallOptions (
       eventTrackingBehavior,
       storeKitVersion,
       localResources,
+      enableUserIdSeed,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -6735,6 +6742,8 @@ interface PSuperwallHostApi {
   fun getIsPaywallPresented(): Boolean
   fun preloadAllPaywalls()
   fun preloadPaywallsForPlacements(placementNames: List<String>)
+  fun unloadAllPaywalls()
+  fun unloadPaywallsForPlacements(placementNames: List<String>)
   fun handleDeepLink(url: String): Boolean
   fun togglePaywallSpinner(isHidden: Boolean)
   fun getLatestPaywallInfo(): PPaywallInfo?
@@ -7473,6 +7482,40 @@ interface PSuperwallHostApi {
             val placementNamesArg = args[0] as List<String>
             val wrapped: List<Any?> = try {
               api.preloadPaywallsForPlacements(placementNamesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SuperwallHostGeneratedPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadAllPaywalls$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.unloadAllPaywalls()
+              listOf(null)
+            } catch (exception: Throwable) {
+              SuperwallHostGeneratedPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadPaywallsForPlacements$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val placementNamesArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.unloadPaywallsForPlacements(placementNamesArg)
               listOf(null)
             } catch (exception: Throwable) {
               SuperwallHostGeneratedPigeonUtils.wrapError(exception)

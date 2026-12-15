@@ -104,6 +104,18 @@ class SuperwallOptions {
   ///
   /// You can also change it at runtime via `Superwall.shared.setAdConsent()`.
   AdConsent? adConsent;
+
+  /// Derives `user.seed` from the ID passed to `Superwall.shared.identify()`.
+  /// Defaults to `false`.
+  ///
+  /// When `false`, the seed is only derived from the user ID if Superwall has
+  /// turned this on for your app. ID-derived seeds are numbers from 0 to 99,
+  /// and the same ID always gets the same seed. Anonymous users keep their
+  /// random seed until identified, and users who are already identified keep
+  /// their current seed.
+  ///
+  /// iOS only.
+  bool enableUserIdSeed = false;
 }
 
 /// Internal access to [SuperwallOptions] for the SDK. Not exported.
@@ -133,6 +145,7 @@ extension SuperwallOptionsJson on SuperwallOptions {
       'shouldBypassAppTransactionCheck': shouldBypassAppTransactionCheck,
       'maxConfigRetryCount': maxConfigRetryCount,
       'useMockReviews': useMockReviews,
+      'enableUserIdSeed': enableUserIdSeed,
     };
   }
 }
