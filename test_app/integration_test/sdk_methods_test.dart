@@ -10,6 +10,17 @@ void main() {
 
   final String apiKey = 'pk_6d16c4c892b1e792490ab8bfe831f1ad96e7c18aee7a5257';
 
+  // The Android SDK applies identify() and reset() in the background, so the
+  // user ID can lag the call by a few milliseconds. Wait for it to settle.
+  Future<String> waitForUserId(bool Function(String userId) matches) async {
+    var userId = await Superwall.shared.getUserId();
+    for (var i = 0; i < 50 && !matches(userId); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      userId = await Superwall.shared.getUserId();
+    }
+    return userId;
+  }
+
   group('Superwall SDK Methods Tests', () {
     setUpAll(() async {
       final options = SuperwallOptions();
@@ -65,7 +76,7 @@ void main() {
 
       await Superwall.shared.identify(testUserId);
 
-      final userId = await Superwall.shared.getUserId();
+      final userId = await waitForUserId((id) => id == testUserId);
 
       expect(userId, testUserId);
 
@@ -81,7 +92,7 @@ void main() {
       await Superwall.shared.identify(testUserId);
       await Superwall.shared.setUserAttributes(testAttributes);
 
-      final initialUserId = await Superwall.shared.getUserId();
+      final initialUserId = await waitForUserId((id) => id == testUserId);
       final initialAttributes = await Superwall.shared.getUserAttributes();
 
       expect(initialUserId, testUserId);
@@ -89,7 +100,7 @@ void main() {
 
       await Superwall.shared.reset();
 
-      final resetUserId = await Superwall.shared.getUserId();
+      final resetUserId = await waitForUserId((id) => id != testUserId);
       final resetAttributes = await Superwall.shared.getUserAttributes();
       final isLoggedIn = await Superwall.shared.getIsLoggedIn();
 
