@@ -25,6 +25,13 @@ class PaywallPresentationHandlerHost(
             onPresent {
                 backingHandler.onPresent(PaywallInfoMapper.toPPaywallInfo(it), {})
             }
+            onWillDismiss { info, result ->
+                backingHandler.onWillDismiss(
+                    PaywallInfoMapper.toPPaywallInfo(info),
+                    result.toPigeon(),
+                    {},
+                )
+            }
             onDismiss { info, result ->
                 backingHandler.onDismiss(
                     PaywallInfoMapper.toPPaywallInfo(info),

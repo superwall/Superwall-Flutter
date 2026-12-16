@@ -1282,7 +1282,6 @@ struct PSuperwallOptions: Hashable {
   var shouldBypassAppTransactionCheck: Bool? = nil
   /// Number of times the SDK will attempt to get configuration after
   /// a network failure before timing out. Defaults to 6.
-  /// iOS only.
   var maxConfigRetryCount: Int64? = nil
   /// Enable mock review functionality. Defaults to `false`.
   /// Android only.
@@ -1302,6 +1301,9 @@ struct PSuperwallOptions: Hashable {
   /// the resource ID set in the paywall editor. Each value is a file path
   /// or a `file://` or `content://` URI.
   var localResources: [String: String]? = nil
+  /// Derives `user.seed` from the ID passed to `identify`. Defaults to
+  /// `false`. On iOS this needs Swift Package Manager.
+  var enableUserIdSeed: Bool? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1324,6 +1326,7 @@ struct PSuperwallOptions: Hashable {
     let eventTrackingBehavior: PEventTrackingBehavior? = nilOrValue(pigeonVar_list[15])
     let storeKitVersion: PStoreKitVersion? = nilOrValue(pigeonVar_list[16])
     let localResources: [String: String]? = nilOrValue(pigeonVar_list[17])
+    let enableUserIdSeed: Bool? = nilOrValue(pigeonVar_list[18])
 
     return PSuperwallOptions(
       paywalls: paywalls,
@@ -1343,7 +1346,8 @@ struct PSuperwallOptions: Hashable {
       adConsent: adConsent,
       eventTrackingBehavior: eventTrackingBehavior,
       storeKitVersion: storeKitVersion,
-      localResources: localResources
+      localResources: localResources,
+      enableUserIdSeed: enableUserIdSeed
     )
   }
   func toList() -> [Any?] {
@@ -1366,6 +1370,7 @@ struct PSuperwallOptions: Hashable {
       eventTrackingBehavior,
       storeKitVersion,
       localResources,
+      enableUserIdSeed,
     ]
   }
   static func == (lhs: PSuperwallOptions, rhs: PSuperwallOptions) -> Bool {
@@ -6142,6 +6147,8 @@ protocol PSuperwallHostApi {
   func getIsPaywallPresented() throws -> Bool
   func preloadAllPaywalls() throws
   func preloadPaywallsForPlacements(placementNames: [String]) throws
+  func unloadAllPaywalls() throws
+  func unloadPaywallsForPlacements(placementNames: [String]) throws
   func handleDeepLink(url: String) throws -> Bool
   func togglePaywallSpinner(isHidden: Bool) throws
   func getLatestPaywallInfo() throws -> PPaywallInfo?
@@ -6778,6 +6785,34 @@ class PSuperwallHostApiSetup {
       }
     } else {
       preloadPaywallsForPlacementsChannel.setMessageHandler(nil)
+    }
+    let unloadAllPaywallsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadAllPaywalls\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      unloadAllPaywallsChannel.setMessageHandler { _, reply in
+        do {
+          try api.unloadAllPaywalls()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      unloadAllPaywallsChannel.setMessageHandler(nil)
+    }
+    let unloadPaywallsForPlacementsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.unloadPaywallsForPlacements\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      unloadPaywallsForPlacementsChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let placementNamesArg = args[0] as! [String]
+        do {
+          try api.unloadPaywallsForPlacements(placementNames: placementNamesArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      unloadPaywallsForPlacementsChannel.setMessageHandler(nil)
     }
     let handleDeepLinkChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.superwallkit_flutter.PSuperwallHostApi.handleDeepLink\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -7476,7 +7511,7 @@ class PConfigureCompletionGenerated: PConfigureCompletionGeneratedProtocol {
 /// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
 protocol PPaywallPresentationHandlerGeneratedProtocol {
   func onPresent(paywallInfo paywallInfoArg: PPaywallInfo, completion: @escaping (Result<Void, PigeonError>) -> Void)
-  /// Called when the paywall is about to be dismissed. iOS only.
+  /// Called when the paywall is about to be dismissed.
   func onWillDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onError(error errorArg: String, completion: @escaping (Result<Void, PigeonError>) -> Void)
@@ -7514,7 +7549,7 @@ class PPaywallPresentationHandlerGenerated: PPaywallPresentationHandlerGenerated
       }
     }
   }
-  /// Called when the paywall is about to be dismissed. iOS only.
+  /// Called when the paywall is about to be dismissed.
   func onWillDismiss(paywallInfo paywallInfoArg: PPaywallInfo, paywallResult paywallResultArg: PPaywallResult, completion: @escaping (Result<Void, PigeonError>) -> Void) {
     let channelName: String = "dev.flutter.pigeon.superwallkit_flutter.PPaywallPresentationHandlerGenerated.onWillDismiss\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)

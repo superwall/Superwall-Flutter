@@ -2,6 +2,26 @@
 
 The changelog for `Superwall`. Also see the [releases](https://github.com/superwall/Superwall-Flutter/releases) on GitHub.
 
+## 2.10.0
+
+### Enhancements
+- Updates Android SDK to 2.12.0 [View Android SDK release notes](https://github.com/superwall/Superwall-Android/releases/tag/2.12.0).
+- Updates iOS SDK to 4.20.0 when the plugin is built with Swift Package Manager [View iOS SDK release notes](https://github.com/superwall/Superwall-iOS/releases/tag/4.20.0). CocoaPods builds stay on 4.18.3, because SuperwallKit 4.19 and later aren't published to CocoaPods. The new iOS APIs below do nothing there.
+- Android: `PaywallPresentationHandler.onWillDismiss`, previously iOS only, is now called with the `PaywallInfo` and `PaywallResult` when a paywall is about to be dismissed, before `onDismiss`.
+- Android: adds the `EventType.stripeCheckoutStart`, `stripeCheckoutSubmit`, `stripeCheckoutComplete` and `stripeCheckoutFail` events, previously iOS only, for a Stripe checkout embedded in a paywall, and `EventType.teleportOpen`, previously iOS only, when a paywall sends the user to a web flow. Each carries the paywall's `paywallInfo`.
+- Android: `SuperwallOptions.maxConfigRetryCount` (default 6), previously iOS only, now sets how many times the SDK retries fetching its configuration after a network failure. Lower it if you want `register`'s `onError` handler to be called sooner when the configuration can't be fetched.
+- Adds `SuperwallOptions.enableUserIdSeed`, which derives `user.seed` from the ID passed to `identify()`. The same ID gets the same seed on Android and iOS. Users who are already identified keep their current seed. On iOS it needs Swift Package Manager.
+- Android: `PaywallOptions.shouldShowWebRestorationAlert`, previously iOS only, now controls the alert offering to check for subscriptions on the web when web checkout is set up and a restore from a paywall succeeds without restoring what the paywall offers. Set it to `false` to turn the alert off.
+- iOS: adds `Superwall.shared.unloadPaywallsForPlacements()` and `Superwall.shared.unloadAllPaywalls()` to free the memory of preloaded paywalls you no longer need. A paywall on screen stays loaded. They need Swift Package Manager, and do nothing on Android.
+
+### Fixes
+- Android: `SubscriptionStatus` changes and `subscriptionStatusDidChange` are no longer sent when only an entitlement's dates or renewal state change, such as on each renewal, and an active status whose entitlements are all inactive is now treated as inactive, as on iOS.
+- Android: fixes a `:sw-none` product being bought with a free trial (or, for one-time products, a discount offer) when no `PurchaseController` is set. If you use a `PurchaseController`, a `null` `offerId` in `purchaseFromGooglePlay` and `purchaseFromGooglePlayWithReplacement` means buy the base plan with no offer; don't pick a free trial or other offer yourself.
+- Android: keeps paywall content clear of side navigation bars in landscape for drawer, modal and fullscreen presentations.
+- Android: fixes release builds failing AGP's AAR metadata check because the plugin compiled against API 34 while the Superwall Android SDK's `androidx.activity` and `androidx.core` dependencies need 35. The plugin now compiles against API 35.
+- Android: the plugin no longer applies the Kotlin Gradle Plugin on Android Gradle Plugin 9 and later. This removes Flutter's "plugins that apply Kotlin Gradle Plugin" warning and fixes builds failing with "Failed to apply plugin 'kotlin-android'" for apps that set `android.builtInKotlin=true`. Apps on Android Gradle Plugin 8 build as before.
+- Android: fixes `triggerFire` events arriving in `SuperwallDelegate.handleSuperwallEvent` without `params`, so `experiment_id` and `variant_id` were missing for third-party cohorting.
+
 ## 2.9.0
 
 ### Enhancements

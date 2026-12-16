@@ -59,6 +59,7 @@ class EventMapper {
                         eventType = PEventType.TRIGGER_FIRE,
                         placementName = event.placementName,
                         result = event.result.pigeonify(),
+                        params = params,
                     )
 
                 is SuperwallEvent.PaywallOpen ->
@@ -457,6 +458,41 @@ class EventMapper {
                         params = params,
                     )
 
+
+                is SuperwallEvent.StripeCheckoutStart ->
+                    PSuperwallEventInfo(
+                        eventType = PEventType.STRIPE_CHECKOUT_START,
+                        paywallInfo = PaywallInfoMapper.toPPaywallInfo(event.paywallInfo),
+                        params = params,
+                    )
+
+                is SuperwallEvent.StripeCheckoutSubmit ->
+                    PSuperwallEventInfo(
+                        eventType = PEventType.STRIPE_CHECKOUT_SUBMIT,
+                        paywallInfo = PaywallInfoMapper.toPPaywallInfo(event.paywallInfo),
+                        params = params,
+                    )
+
+                is SuperwallEvent.StripeCheckoutComplete ->
+                    PSuperwallEventInfo(
+                        eventType = PEventType.STRIPE_CHECKOUT_COMPLETE,
+                        paywallInfo = PaywallInfoMapper.toPPaywallInfo(event.paywallInfo),
+                        params = params,
+                    )
+
+                is SuperwallEvent.StripeCheckoutFail ->
+                    PSuperwallEventInfo(
+                        eventType = PEventType.STRIPE_CHECKOUT_FAIL,
+                        paywallInfo = PaywallInfoMapper.toPPaywallInfo(event.paywallInfo),
+                        params = params,
+                    )
+
+                is SuperwallEvent.TeleportOpen ->
+                    PSuperwallEventInfo(
+                        eventType = PEventType.TELEPORT_OPEN,
+                        paywallInfo = PaywallInfoMapper.toPPaywallInfo(event.paywallInfo),
+                        params = params,
+                    )
 
                 is SuperwallEvent.AttributionMatch ->
                     PSuperwallEventInfo(

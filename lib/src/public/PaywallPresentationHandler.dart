@@ -21,9 +21,8 @@ class PaywallPresentationHandler {
   }
 
   /// Sets the handler that will be called when the paywall is about to be
-  /// dismissed, before [onDismiss].
-  ///
-  /// Note: iOS only. It's never called on Android.
+  /// dismissed, with the [PaywallInfo] and [PaywallResult] of the dismissing
+  /// paywall. [onDismiss] is called once it has been dismissed.
   void onWillDismiss(Function(PaywallInfo, PaywallResult) handler) {
     onWillDismissHandler = handler;
   }

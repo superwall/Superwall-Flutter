@@ -122,8 +122,8 @@ enum EventType {
   /// include `product_id` and `status`.
   customerCenterRefundRequest,
 
-  /// iOS only. A paywall teleported the user to a web flow in the browser,
-  /// such as its checkout page. Carries the paywall's [SuperwallEvent.paywallInfo].
+  /// A paywall teleported the user to a web flow in the browser, such as its
+  /// checkout page. Carries the paywall's [SuperwallEvent.paywallInfo].
   teleportOpen,
 
   /// iOS only. A return link (`yourscheme://superwall/return` or
@@ -148,19 +148,19 @@ enum EventType {
   /// for a review.
   reviewDenied,
 
-  /// iOS only. The user started a Stripe checkout from a paywall. Carries the
+  /// The user started a Stripe checkout from a paywall. Carries the
   /// paywall's [SuperwallEvent.paywallInfo].
   stripeCheckoutStart,
 
-  /// iOS only. The user submitted a Stripe checkout. Carries the paywall's
+  /// The user submitted a Stripe checkout. Carries the paywall's
   /// [SuperwallEvent.paywallInfo].
   stripeCheckoutSubmit,
 
-  /// iOS only. A Stripe checkout completed. Carries the paywall's
+  /// A Stripe checkout completed. Carries the paywall's
   /// [SuperwallEvent.paywallInfo].
   stripeCheckoutComplete,
 
-  /// iOS only. A Stripe checkout failed. Carries the paywall's
+  /// A Stripe checkout failed. Carries the paywall's
   /// [SuperwallEvent.paywallInfo].
   stripeCheckoutFail,
 

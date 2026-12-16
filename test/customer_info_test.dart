@@ -186,6 +186,15 @@ void main() {
   );
 
   test(
+    'refreshCustomerInfo calls native and preserves customer info details',
+    () async {
+      final calls = mockHost('refreshCustomerInfo', _customerInfo());
+      _expectCustomerInfo(await Superwall.shared.refreshCustomerInfo());
+      expect(calls, [null]);
+    },
+  );
+
+  test(
     'getEntitlements preserves inactive details and forwards product lookup',
     () async {
       mockHost(
