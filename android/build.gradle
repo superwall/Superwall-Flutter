@@ -26,7 +26,7 @@ android {
         namespace 'com.superwall.superwallkit_flutter'
     }
 
-    compileSdkVersion 34
+    compileSdkVersion 35
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
