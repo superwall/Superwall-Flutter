@@ -567,15 +567,53 @@ final class SuperwallHost : NSObject, PSuperwallHostApi {
     Superwall.shared.adConsent = adConsent.toSdk()
   }
 
-  // Push tokens and notification opens are only reported by the Android SDK,
-  // so these do nothing on iOS.
-  func setPushToken(token: String) {}
+  // Push tokens and notification opt-outs were added in SuperwallKit 4.20.1,
+  // which is only available through Swift Package Manager. CocoaPods builds
+  // are pinned to 4.18.3, so these do nothing there.
+  func setPushToken(token: String) {
+    #if SWIFT_PACKAGE
+    // On iOS the token is the APNs device token as a hex string.
+    guard let deviceToken = Self.data(fromHexString: token) else {
+      print("[Superwall] setPushToken ignored a token that isn't a hex-encoded APNs device token.")
+      return
+    }
+    Superwall.setPushToken(deviceToken)
+    #endif
+  }
 
-  func optOutOfNotifications() {}
+  func optOutOfNotifications() {
+    #if SWIFT_PACKAGE
+    Superwall.optOutOfNotifications()
+    #endif
+  }
 
-  func optInToNotifications() {}
+  func optInToNotifications() {
+    #if SWIFT_PACKAGE
+    Superwall.optInToNotifications()
+    #endif
+  }
 
+  // The iOS SDK only counts opens from a `UNNotificationResponse`, which can't
+  // be rebuilt from a data payload, so this does nothing on iOS.
   func handleNotificationOpen(data: [String : String]) {}
+
+  /// Decodes a hex string, such as an APNs device token, into bytes. Spaces
+  /// and angle brackets are ignored. Returns `nil` for an empty string or one
+  /// that isn't valid hex.
+  static func data(fromHexString hexString: String) -> Data? {
+    let hex = hexString.filter { !" <>".contains($0) }
+    guard !hex.isEmpty, hex.count % 2 == 0, hex.allSatisfy(\.isHexDigit) else { return nil }
+    var bytes = [UInt8]()
+    bytes.reserveCapacity(hex.count / 2)
+    var index = hex.startIndex
+    while index < hex.endIndex {
+      let next = hex.index(index, offsetBy: 2)
+      guard let byte = UInt8(hex[index..<next], radix: 16) else { return nil }
+      bytes.append(byte)
+      index = next
+    }
+    return Data(bytes)
+  }
 
   // The iOS SDK has no public alert API, so no alert is shown.
   func showAlert(

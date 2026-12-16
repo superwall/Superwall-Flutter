@@ -720,7 +720,8 @@ enum class PEventType(val raw: Int) {
   STRIPE_CHECKOUT_FAIL(86),
   TEST_MODE_MODAL_OPEN(87),
   TEST_MODE_MODAL_CLOSE(88),
-  PAYWALL_PAGE_VIEW(89);
+  PAYWALL_PAGE_VIEW(89),
+  EXPERIMENT_ASSIGNMENTS(90);
 
   companion object {
     fun ofRaw(raw: Int): PEventType? {

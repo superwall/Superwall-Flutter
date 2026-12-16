@@ -563,6 +563,7 @@ enum PEventType: Int {
   case testModeModalOpen = 87
   case testModeModalClose = 88
   case paywallPageView = 89
+  case experimentAssignments = 90
 }
 
 enum PSubscriptionStatusType: Int {

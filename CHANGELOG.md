@@ -2,6 +2,13 @@
 
 The changelog for `Superwall`. Also see the [releases](https://github.com/superwall/Superwall-Flutter/releases) on GitHub.
 
+## 2.11.0
+
+### Enhancements
+- Updates iOS SDK to 4.20.1 [View iOS SDK release notes](https://github.com/superwall/Superwall-iOS/releases/tag/4.20.1).
+- iOS: `Superwall.shared.setPushToken()`, `optOutOfNotifications()` and `optInToNotifications()`, previously Android only, now work on iOS, so Superwall can send push notifications to the device. On iOS, pass the APNs device token as a hex string, such as the one `FirebaseMessaging.instance.getAPNSToken()` returns, rather than the FCM token. The SDK doesn't ask for notification permission or register for remote notifications itself. They need Swift Package Manager, and do nothing in CocoaPods builds. `handleNotificationOpen()` still does nothing on iOS; to count opens there, call `Superwall.handleNotificationResponse(_:)` from your app's native `userNotificationCenter(_:didReceive:)`.
+- iOS: adds the `EventType.experimentAssignments` event, sent to `SuperwallDelegate.handleSuperwallEvent` when the user's variant for each experiment is chosen. Its `params` list the assignments as a JSON string in `assignments`, with `assignment_count` and, when known, `app_transaction_id`, `app_install_date` and `first_seen_date`. It needs Swift Package Manager. If you `switch` over `EventType` without a `default`, add a case for it.
+
 ## 2.10.0
 
 ### Enhancements

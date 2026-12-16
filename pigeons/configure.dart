@@ -1888,7 +1888,8 @@ enum PEventType {
   stripeCheckoutFail,
   testModeModalOpen,
   testModeModalClose,
-  paywallPageView
+  paywallPageView,
+  experimentAssignments
 }
 
 // SubscriptionStatus enum
@@ -2219,7 +2220,8 @@ abstract class PSuperwallHostApi {
   Map<String, String>? getOverrideProductsByName();
   void setOverrideProductsByName(Map<String, String>? overrideProducts);
 
-  // Push notifications (Android only)
+  // Push notifications. On iOS, setPushToken takes the APNs device token as a
+  // hex string, and handleNotificationOpen does nothing.
   void setPushToken(String token);
   void optOutOfNotifications();
   void optInToNotifications();

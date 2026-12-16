@@ -551,6 +551,11 @@ final class SuperwallDelegateHost: SuperwallDelegate {
           timeOnPreviousPageMs: data.timeOnPreviousPageMs.map { Int64($0) }
         )
       )
+    #if SWIFT_PACKAGE
+    // Added in SuperwallKit 4.20.1, which CocoaPods builds don't have.
+    case .experimentAssignments:
+      pEventInfo = PSuperwallEventInfo(eventType: .experimentAssignments, params: params)
+    #endif
     @unknown default:
       pEventInfo = PSuperwallEventInfo(
         eventType: .customPlacement,
