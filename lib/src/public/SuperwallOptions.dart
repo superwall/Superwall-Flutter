@@ -75,7 +75,9 @@ class SuperwallOptions {
 
   /// Number of times the SDK will attempt to get the Superwall configuration after
   /// a network failure before it times out. Defaults to 6.
-  /// iOS only.
+  ///
+  /// Lower it if you want `register`'s `onError` handler to be called sooner
+  /// when the configuration can't be fetched.
   int maxConfigRetryCount = 6;
 
   /// Enable mock review functionality. Defaults to `false`.
@@ -104,6 +106,18 @@ class SuperwallOptions {
   ///
   /// You can also change it at runtime via `Superwall.shared.setAdConsent()`.
   AdConsent? adConsent;
+
+  /// Derives `user.seed` from the ID passed to `Superwall.shared.identify()`.
+  /// Defaults to `false`.
+  ///
+  /// When `false`, the seed is only derived from the user ID if Superwall has
+  /// turned this on for your app. ID-derived seeds are numbers from 0 to 99,
+  /// and the same ID always gets the same seed. Anonymous users keep their
+  /// random seed until identified, and users who are already identified keep
+  /// their current seed. The same ID gets the same seed on Android and iOS.
+  ///
+  /// On iOS this needs Swift Package Manager; CocoaPods builds ignore it.
+  bool enableUserIdSeed = false;
 }
 
 /// Internal access to [SuperwallOptions] for the SDK. Not exported.
@@ -133,6 +147,7 @@ extension SuperwallOptionsJson on SuperwallOptions {
       'shouldBypassAppTransactionCheck': shouldBypassAppTransactionCheck,
       'maxConfigRetryCount': maxConfigRetryCount,
       'useMockReviews': useMockReviews,
+      'enableUserIdSeed': enableUserIdSeed,
     };
   }
 }

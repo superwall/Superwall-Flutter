@@ -417,6 +417,11 @@ class SuperwallHost(
         Superwall.instance.preloadPaywalls(placementNames.toSet())
     }
 
+    // iOS only: the Android SDK can't unload preloaded paywalls, so these do nothing.
+    override fun unloadAllPaywalls() {}
+
+    override fun unloadPaywallsForPlacements(placementNames: List<String>) {}
+
     override fun handleDeepLink(url: String): Boolean {
         return Superwall.handleDeepLink(url.toUri()).getOrNull() ?: false
     }

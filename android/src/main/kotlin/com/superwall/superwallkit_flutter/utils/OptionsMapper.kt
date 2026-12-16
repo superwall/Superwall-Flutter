@@ -76,6 +76,8 @@ fun PSuperwallOptions.toSdkOptions(): SuperwallOptions {
     this.localeIdentifier?.let { sdkOptions.localeIdentifier = it }
     this.isGameControllerEnabled?.let { sdkOptions.isGameControllerEnabled = it }
     this.passIdentifiersToPlayStore?.let { sdkOptions.passIdentifiersToPlayStore = it }
+    this.maxConfigRetryCount?.let { sdkOptions.maxConfigRetryCount = it.toInt() }
+    this.enableUserIdSeed?.let { sdkOptions.enableUserIdSeed = it }
 
     this.testModeBehavior?.let { hostTestMode ->
         sdkOptions.testModeBehavior = when (hostTestMode) {
@@ -196,6 +198,9 @@ fun PPaywallOptions.toSdkPaywallOptions(): PaywallOptions {
     this.isHapticFeedbackEnabled?.let { sdkPaywallOptions.isHapticFeedbackEnabled = it }
     this.shouldShowPurchaseFailureAlert?.let {
         sdkPaywallOptions.shouldShowPurchaseFailureAlert = it
+    }
+    this.shouldShowWebRestorationAlert?.let {
+        sdkPaywallOptions.shouldShowWebRestorationAlert = it
     }
     this.shouldPreload?.let { sdkPaywallOptions.shouldPreload = it }
     this.preloadDeviceOverrides?.let { overrides ->

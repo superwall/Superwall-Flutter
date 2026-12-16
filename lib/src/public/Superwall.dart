@@ -109,6 +109,7 @@ class Superwall {
     generatedOptions.useMockReviews = options.useMockReviews;
     generatedOptions.customerCenter = options.customerCenter?.toPigeon();
     generatedOptions.adConsent = options.adConsent?.toPigeon();
+    generatedOptions.enableUserIdSeed = options.enableUserIdSeed;
 
     // Convert Logging if available
     generatedOptions.logging = _convertLogging(options.logging);
@@ -600,6 +601,33 @@ class Superwall {
   // Preloads paywalls for specific placement names
   Future<void> preloadPaywallsForPlacements(Set<String> placementNames) async {
     await hostApi.preloadPaywallsForPlacements(placementNames.toList());
+  }
+
+  /// Unloads all preloaded paywalls, freeing the memory they use.
+  ///
+  /// An unloaded paywall loads again the next time it's preloaded or
+  /// presented. A paywall that's on screen stays loaded. While
+  /// [PaywallOptions.shouldPreload] is `true`, the SDK loads paywalls again the
+  /// next time it preloads by itself, such as when the config refreshes or
+  /// after [reset].
+  ///
+  /// iOS only. Does nothing on Android.
+  Future<void> unloadAllPaywalls() async {
+    await hostApi.unloadAllPaywalls();
+  }
+
+  /// Unloads the preloaded paywalls of the given placements, freeing the memory
+  /// they use.
+  ///
+  /// A paywall is unloaded even if another placement also shows it, so to swap
+  /// one set of paywalls for another, unload the old placements and then
+  /// preload the new ones. A paywall that's on screen stays loaded. See
+  /// [unloadAllPaywalls] for how this interacts with
+  /// [PaywallOptions.shouldPreload].
+  ///
+  /// iOS only. Does nothing on Android.
+  Future<void> unloadPaywallsForPlacements(Set<String> placementNames) async {
+    await hostApi.unloadPaywallsForPlacements(placementNames.toList());
   }
 
   // Handles deep links for paywall previews

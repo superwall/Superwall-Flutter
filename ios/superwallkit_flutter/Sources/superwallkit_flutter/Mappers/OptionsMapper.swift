@@ -159,6 +159,13 @@ extension PSuperwallOptions {
       options.maxConfigRetryCount = Int(maxConfigRetryCount)
     }
 
+    #if SWIFT_PACKAGE
+    // Added in SuperwallKit 4.19.2, which is only available through Swift Package Manager.
+    if let enableUserIdSeed = self.enableUserIdSeed {
+      options.enableUserIdSeed = enableUserIdSeed
+    }
+    #endif
+
     if let customerCenter = self.customerCenter {
       options.customerCenter = customerCenter.toSdk()
     }
