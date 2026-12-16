@@ -100,7 +100,7 @@ When adding new methods to the SDK, follow this workflow:
 - Customer-info getters, streams and delegate callbacks share `utils/CustomerInfoMapper.kt`. Preserve native nullable details and epoch-millisecond dates; use native `entitlements.byProductIds` for Android base-plan/offer matching.
 - `CustomerInfoStreamHandlerImpl` owns its collector independently of the subscription-status stream. Cancel collectors on channel cancellation and dispose the host on engine detachment.
 - **Min SDK**: 26 (Android 8.0)
-- **Compile SDK**: 34
+- **Compile SDK**: 35
 - **Language**: Kotlin
 - **Dependencies**: SuperwallKit Android v2.12.0, Google Billing Client v9.1.0
 

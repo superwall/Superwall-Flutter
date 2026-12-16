@@ -18,7 +18,15 @@ allprojects {
 }
 
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+
+// AGP 9 compiles Kotlin itself (built-in Kotlin), and when an app turns that
+// off, Flutter 3.44+ applies the Kotlin Gradle Plugin to plugins for it. Only
+// AGP 8 and earlier need the plugin applied here.
+def agpMajorVersion = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger()
+if (agpMajorVersion < 9) {
+    project.pluginManager.apply('kotlin-android')
+}
+
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 
 android {
@@ -26,15 +34,11 @@ android {
         namespace 'com.superwall.superwallkit_flutter'
     }
 
-    compileSdkVersion 34
+    compileSdkVersion 35
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    kotlinOptions {
-        jvmTarget = '1.8'
     }
 
     sourceSets {
@@ -79,6 +83,13 @@ android {
     }
 }
 android.buildFeatures.buildConfig true
+
+// `android.kotlinOptions` doesn't exist with built-in Kotlin, and the
+// project-level `kotlin.compilerOptions` needs Kotlin 2.0, so set the JVM
+// target on the compile tasks, which works across the versions apps use.
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+}
 dependencies {
     testImplementation 'org.jetbrains.kotlin:kotlin-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'

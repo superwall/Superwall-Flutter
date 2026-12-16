@@ -18,6 +18,8 @@ The changelog for `Superwall`. Also see the [releases](https://github.com/superw
 - Android: `SubscriptionStatus` changes and `subscriptionStatusDidChange` are no longer sent when only an entitlement's dates or renewal state change, such as on each renewal, and an active status whose entitlements are all inactive is now treated as inactive, as on iOS.
 - Android: fixes a `:sw-none` product being bought with a free trial (or, for one-time products, a discount offer) when no `PurchaseController` is set. If you use a `PurchaseController`, a `null` `offerId` in `purchaseFromGooglePlay` and `purchaseFromGooglePlayWithReplacement` means buy the base plan with no offer; don't pick a free trial or other offer yourself.
 - Android: keeps paywall content clear of side navigation bars in landscape for drawer, modal and fullscreen presentations.
+- Android: fixes release builds failing AGP's AAR metadata check because the plugin compiled against API 34 while the Superwall Android SDK's `androidx.activity` and `androidx.core` dependencies need 35. The plugin now compiles against API 35.
+- Android: the plugin no longer applies the Kotlin Gradle Plugin on Android Gradle Plugin 9 and later. This removes Flutter's "plugins that apply Kotlin Gradle Plugin" warning and fixes builds failing with "Failed to apply plugin 'kotlin-android'" for apps that set `android.builtInKotlin=true`. Apps on Android Gradle Plugin 8 build as before.
 - Android: fixes `triggerFire` events arriving in `SuperwallDelegate.handleSuperwallEvent` without `params`, so `experiment_id` and `variant_id` were missing for third-party cohorting.
 
 ## 2.9.0
