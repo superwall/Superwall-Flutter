@@ -17,7 +17,7 @@ let package = Package(
         // to CocoaPods trunk. The same sources build against both, so API that
         // needs 4.19 or later is wrapped in `#if SWIFT_PACKAGE`, with a
         // fallback for CocoaPods.
-        .package(url: "https://github.com/superwall/Superwall-iOS.git", exact: "4.20.0")
+        .package(url: "https://github.com/superwall/Superwall-iOS.git", exact: "4.20.1")
     ],
     targets: [
         .target(
