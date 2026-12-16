@@ -820,27 +820,37 @@ class Superwall {
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// Android only. Passes the device's Firebase Cloud Messaging token to
-  /// Superwall, so it can send push notifications to the user. Call it
-  /// whenever the token changes.
+  /// Passes the device's push token to Superwall, so it can send push
+  /// notifications to the user. Call it whenever the token changes; an
+  /// unchanged token isn't sent again.
   ///
-  /// Does nothing on iOS.
+  /// On Android, pass the Firebase Cloud Messaging token.
+  ///
+  /// On iOS, pass the APNs device token as a hex string, such as the one
+  /// `FirebaseMessaging.instance.getAPNSToken()` returns (not the FCM token).
+  /// A token that isn't valid hex is ignored. The SDK doesn't ask for
+  /// notification permission or register for remote notifications itself.
+  /// iOS needs the plugin to be built with Swift Package Manager; it does
+  /// nothing in CocoaPods builds.
   Future<void> setPushToken(String token) async {
     await hostApi.setPushToken(token);
   }
 
-  /// Android only. Opts the user out of push notifications sent by
-  /// Superwall.
+  /// Opts the device out of push notifications sent by Superwall. The choice
+  /// is remembered until [optInToNotifications] is called. It doesn't change
+  /// the system's notification permission.
   ///
-  /// Does nothing on iOS.
+  /// On iOS, it needs the plugin to be built with Swift Package Manager and
+  /// does nothing in CocoaPods builds.
   Future<void> optOutOfNotifications() async {
     await hostApi.optOutOfNotifications();
   }
 
-  /// Android only. Opts the user back in to push notifications sent by
-  /// Superwall, after [optOutOfNotifications].
+  /// Opts the device back in to push notifications sent by Superwall, after
+  /// [optOutOfNotifications]. Devices are opted in by default.
   ///
-  /// Does nothing on iOS.
+  /// On iOS, it needs the plugin to be built with Swift Package Manager and
+  /// does nothing in CocoaPods builds.
   Future<void> optInToNotifications() async {
     await hostApi.optInToNotifications();
   }
@@ -849,7 +859,11 @@ class Superwall {
   /// Pass the notification's data payload as [data]; payloads that didn't
   /// come from Superwall are ignored.
   ///
-  /// Does nothing on iOS.
+  /// Does nothing on iOS, where the native SDK only counts opens from the
+  /// `UNNotificationResponse` passed to
+  /// `userNotificationCenter(_:didReceive:)`. To count them, call
+  /// `Superwall.handleNotificationResponse(_:)` from your app's native
+  /// notification center delegate.
   Future<void> handleNotificationOpen(Map<String, String> data) async {
     await hostApi.handleNotificationOpen(data);
   }

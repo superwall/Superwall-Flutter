@@ -490,6 +490,7 @@ enum PEventType {
   testModeModalOpen,
   testModeModalClose,
   paywallPageView,
+  experimentAssignments,
 }
 
 enum PSubscriptionStatusType {

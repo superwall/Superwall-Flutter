@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "superwallkit-flutter", targets: ["superwallkit_flutter"])
     ],
     dependencies: [
-        // Swift Package Manager builds use 4.20.0. The podspec stays on 4.18.3
+        // Swift Package Manager builds use 4.20.1. The podspec stays on 4.18.3
         // (s.dependency 'SuperwallKit', '4.18.3') because 4.19 and later aren't published
         // to CocoaPods trunk. The same sources build against both, so API that
         // needs 4.19 or later is wrapped in `#if SWIFT_PACKAGE`, with a

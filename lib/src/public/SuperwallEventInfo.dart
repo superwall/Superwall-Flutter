@@ -172,7 +172,20 @@ enum EventType {
 
   /// The user viewed a page of a multi-page paywall. Carries the paywall's
   /// [SuperwallEvent.paywallInfo] and the page's [SuperwallEvent.pageViewData].
-  paywallPageView
+  paywallPageView,
+
+  /// The user's variant for each experiment in the configuration was chosen:
+  /// each time the configuration loads, when the user resets, and when the
+  /// variants saved for an identified user replace the ones chosen on the
+  /// device.
+  ///
+  /// [SuperwallEvent.params] holds `assignments`, a JSON string listing each
+  /// assignment's `experiment_id`, `variant_id`, `variant_type` and
+  /// `is_sent_to_server`, `assignment_count`, and, when known,
+  /// `app_transaction_id`, `app_install_date` and `first_seen_date`.
+  ///
+  /// iOS only, when the plugin is built with Swift Package Manager.
+  experimentAssignments
 }
 
 class SuperwallEvent {
@@ -585,6 +598,9 @@ class SuperwallEvent {
         break;
       case PEventType.paywallPageView:
         type = EventType.paywallPageView;
+        break;
+      case PEventType.experimentAssignments:
+        type = EventType.experimentAssignments;
     }
 
     return SuperwallEvent._(

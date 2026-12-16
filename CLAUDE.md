@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is the **Superwall Flutter SDK v2.10.0** - a Flutter plugin that wraps native Superwall SDKs for Android and iOS. Superwall provides remotely configurable in-app paywall infrastructure for mobile applications.
+This is the **Superwall Flutter SDK v2.11.0** - a Flutter plugin that wraps native Superwall SDKs for Android and iOS. Superwall provides remotely configurable in-app paywall infrastructure for mobile applications.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ This is the **Superwall Flutter SDK v2.10.0** - a Flutter plugin that wraps nati
 - **Flutter Plugin**: Uses Pigeon for type-safe communication between Flutter and native platforms
 - **Native SDKs**:
   - Android: SuperwallKit Android SDK v2.12.0 (Kotlin)
-  - iOS: SuperwallKit iOS SDK v4.18.3 with CocoaPods, v4.20.0 with Swift Package Manager (Swift)
+  - iOS: SuperwallKit iOS SDK v4.18.3 with CocoaPods, v4.20.1 with Swift Package Manager (Swift)
 - **Code Generation**: Pigeon generates Dart, Kotlin, and Swift interfaces from `pigeons/configure.dart`
 
 ### Communication Flow
@@ -107,7 +107,7 @@ When adding new methods to the SDK, follow this workflow:
 ### iOS  
 - **Min Version**: iOS 15.0
 - **Language**: Swift 5.0
-- **Dependencies**: SuperwallKit iOS v4.18.3 in the podspec, v4.20.0 in `Package.swift`. 4.19 and later aren't on CocoaPods trunk, so the same sources build against both: wrap API that needs 4.19 or later in `#if SWIFT_PACKAGE` with a 4.18.3 fallback
+- **Dependencies**: SuperwallKit iOS v4.18.3 in the podspec, v4.20.1 in `Package.swift`. 4.19 and later aren't on CocoaPods trunk, so the same sources build against both: wrap API that needs 4.19 or later in `#if SWIFT_PACKAGE` with a 4.18.3 fallback
 - **Build**: Uses CocoaPods for dependency management. SuperwallKit 4.18.3 requires Xcode 26 (Swift 6.2) or later
 
 ## Testing Strategy
